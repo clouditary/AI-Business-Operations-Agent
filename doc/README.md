@@ -1,0 +1,80 @@
+# AI Business Operations Agent — Documentation
+
+Welcome to the documentation for **AI Business Operations Agent**, a FastAPI-based backend project designed to power AI-driven business operations workflows, agents, tools, and reporting.
+
+This folder contains **day-wise progress documentation** written in plain English with code and API examples so anyone (team members, reviewers, or contributors on GitHub) can easily follow what has been built so far.
+
+---
+
+## Day-Wise Progress Index
+
+| Day | Date | Summary | Document |
+| --- | --- | --- | --- |
+| **Day 1** | 2026-11-28 | Project folder structure, Python `venv`, dependencies, `.gitignore`, `.env`, `requirements.txt`, and starter FastAPI app (`GET /`). | [day-1.md](./day-1.md) |
+| **Day 2** | 2026-11-29 | Added `GET /health` endpoint, Pydantic chat schemas (`app/schemas/chat.py`), and started Groq LLM service (`app/agents/llm_services.py`). | [day-2.md](./day-2.md) |
+
+---
+
+## Current Project Structure
+
+```text
+AI-Business-Operations-Agent/
+├── app/
+│   ├── agents/
+│   │   └── llm_services.py   # Groq AsyncGroq client & LLM response service (WIP)
+│   ├── database/             # Planned: database models & connections
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   └── chat.py           # Pydantic ChatRequest & ChatResponse models
+│   ├── tools/                # Planned: agent tools & integrations
+│   ├── workflows/            # Planned: business operation workflows
+│   └── main.py               # FastAPI application entry point
+├── doc/
+│   ├── README.md             # Documentation index (this file)
+│   ├── day-1.md              # Day 1 setup & base FastAPI app
+│   └── day-2.md              # Day 2 health check, schemas & LLM setup
+├── reports/                  # Generated output reports (ignored in git)
+├── .env                      # Local environment variables (ignored in git)
+├── .gitignore                # Git ignore rules
+└── requirements.txt          # Python dependencies
+```
+
+---
+
+## Quick Start (Local Setup)
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/clouditary/AI-Business-Operations-Agent.git
+   cd AI-Business-Operations-Agent
+   ```
+
+2. **Create and activate a virtual environment**
+   - **Windows (PowerShell / CMD):**
+     ```powershell
+     python -m venv venv
+     venv\Scripts\activate
+     ```
+   - **macOS / Linux:**
+     ```bash
+     python3 -m venv venv
+     source venv/bin/activate
+     ```
+
+3. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Create a `.env` file** in the project root:
+   ```env
+   APP_ENV=development
+   GROQ_API_KEY=your_groq_api_key_here
+   GROQ_MODEL=llama-3.3-70b-versatile
+   ```
+
+5. **Run the FastAPI server**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+   Open your browser at `http://127.0.0.1:8000` or interactive API docs at `http://127.0.0.1:8000/docs`.
