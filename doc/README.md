@@ -12,6 +12,7 @@ This folder contains **day-wise progress documentation** written in plain Englis
 | --- | --- | --- | --- |
 | **Day 1** | 2026-11-28 | Project folder structure, Python `venv`, dependencies, `.gitignore`, `.env`, `requirements.txt`, and starter FastAPI app (`GET /`). | [day-1.md](./day-1.md) |
 | **Day 2** | 2026-11-29 | Added `GET /health` endpoint, Pydantic chat schemas (`app/schemas/chat.py`), and started Groq LLM service (`app/agents/llm_services.py`). | [day-2.md](./day-2.md) |
+| **Day 3** | 2026-12-05 | Completed `generate_response`, added `POST /chat` endpoint, installed `groq`, fixed parameter/model issues, and verified live responses. | [day-3.md](./day-3.md) |
 
 ---
 
@@ -21,7 +22,7 @@ This folder contains **day-wise progress documentation** written in plain Englis
 AI-Business-Operations-Agent/
 ├── app/
 │   ├── agents/
-│   │   └── llm_services.py   # Groq AsyncGroq client & LLM response service (WIP)
+│   │   └── llm_services.py   # Groq AsyncGroq client & LLM response service
 │   ├── database/             # Planned: database models & connections
 │   ├── schemas/
 │   │   ├── __init__.py
@@ -32,7 +33,8 @@ AI-Business-Operations-Agent/
 ├── doc/
 │   ├── README.md             # Documentation index (this file)
 │   ├── day-1.md              # Day 1 setup & base FastAPI app
-│   └── day-2.md              # Day 2 health check, schemas & LLM setup
+│   ├── day-2.md              # Day 2 health check, schemas & LLM setup
+│   └── day-3.md              # Day 3 POST /chat endpoint & Groq integration
 ├── reports/                  # Generated output reports (ignored in git)
 ├── .env                      # Local environment variables (ignored in git)
 ├── .gitignore                # Git ignore rules
@@ -70,7 +72,7 @@ AI-Business-Operations-Agent/
    ```env
    APP_ENV=development
    GROQ_API_KEY=your_groq_api_key_here
-   GROQ_MODEL=llama-3.3-70b-versatile
+   GROQ_MODEL=openai/gpt-oss-20b
    ```
 
 5. **Run the FastAPI server**
