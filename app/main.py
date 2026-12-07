@@ -4,6 +4,7 @@ from app.schemas.chat import ChatRequest,ChatResponse
 
 from app.agents.llm_services import generate_response,MODEL
 
+
 app = FastAPI(title="AI Business Operations Agent")
 
 
@@ -33,7 +34,7 @@ async def chat(request:ChatRequest):
     except Exception as e:
         raise HTTPException(
             status_code=502, 
-            detail="llm service request failed.please try again"
+            detail="AI processing failed"
 
         )
     

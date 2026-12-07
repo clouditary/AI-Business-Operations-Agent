@@ -1,6 +1,8 @@
 import os 
 from groq import AsyncGroq
 from dotenv import load_dotenv
+import json
+from app.tools.calculator  import calculator
 
 load_dotenv()
 
@@ -15,11 +17,45 @@ if not MODEL:
 
 client = AsyncGroq(api_key=api_key)
 
-async def generate_response(message:str)->str:
-    response = await client.chat.completions.create(
-        model= MODEL,
 
-        messages=[
+tools =[
+    {
+        "type":"function",
+        "function": {
+            "name":"calculator",
+            "description":"perform basic mathematical calculation",
+            "parameters": {
+                "type":"object",
+                "properties": {
+                    "a": {
+                        "type":"number",
+                        "description": "First number"
+                    },
+                    "b":{
+                        "type":"number",
+                        "description": "Second number"
+                    },
+
+                    "operation":{
+                        "type": "string",
+                        "enum": [
+                            "add",
+                            "subtract",
+                            "multiply",
+                            "divide"
+                        ]
+                    }
+                },
+                "required": ["a", "b", "operation"],
+                "additionalProperties": False
+            }
+        }
+    }
+]
+
+async def generate_response(message:str):
+
+    messages=[
             {
                 "role": "system",
                 "content": (
@@ -30,12 +66,45 @@ async def generate_response(message:str)->str:
             {
                 "role": "user",
                 "content": message,
-            },
-        ],
-
-        temperature=0.7,
-        max_completion_tokens=1000,
-
+            }
+        ]
+        
+    response = await client.chat.completions.create(
+        model=MODEL,
+        messages=messages,
+        tools=tools,
+        tool_choice="auto",
     )
 
-    return response.choices[0].message.content or ""
+    assistant_message = response.choices[0].message
+
+    if assistant_message.tool_calls:
+        messages.append(
+            assistant_message.model_dump(exclude_none=True)
+        )
+
+        for tool_call in assistant_message.tool_calls:
+            function_name = tool_call.function.name
+            arguments = json.loads(tool_call.function.arguments)
+
+            if function_name == "calculator":
+                result = calculator(**arguments)
+            else:
+                raise ValueError("unknown tool")
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": str(result),
+                }
+            )
+
+        final_response = await client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+        )
+
+        return final_response.choices[0].message.content or ""
+
+    return assistant_message.content or ""
