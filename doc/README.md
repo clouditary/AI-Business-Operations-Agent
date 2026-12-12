@@ -14,6 +14,7 @@ This folder contains **day-wise progress documentation** written in plain Englis
 | **Day 2** | 2026-11-29 | Added `GET /health` endpoint, Pydantic chat schemas (`app/schemas/chat.py`), and started Groq LLM service (`app/agents/llm_services.py`). | [day-2.md](./day-2.md) |
 | **Day 3** | 2026-12-05 | Completed `generate_response`, added `POST /chat` endpoint, installed `groq`, fixed parameter/model issues, and verified live responses. | [day-3.md](./day-3.md) |
 | **Day 4** | 2026-12-07 | Added `calculator` tool (`app/tools/calculator.py`), implemented Groq tool-calling loop in `llm_services.py`, and updated `/chat` error message. | [day-4.md](./day-4.md) |
+| **Day 5** | 2026-12-12 | Added Tavily `web_search` tool (`app/tools/web_search.py`), multi-step non-blocking tool loop, and `/chat` error logging. | [day-5.md](./day-5.md) |
 
 ---
 
@@ -29,7 +30,8 @@ AI-Business-Operations-Agent/
 │   │   ├── __init__.py
 │   │   └── chat.py           # Pydantic ChatRequest & ChatResponse models
 │   ├── tools/
-│   │   └── calculator.py     # Basic math tool (add, subtract, multiply, divide)
+│   │   ├── calculator.py     # Basic math tool (add, subtract, multiply, divide)
+│   │   └── web_search.py     # Live web search tool powered by Tavily
 │   ├── workflows/            # Planned: business operation workflows
 │   └── main.py               # FastAPI application entry point
 ├── doc/
@@ -37,7 +39,8 @@ AI-Business-Operations-Agent/
 │   ├── day-1.md              # Day 1 setup & base FastAPI app
 │   ├── day-2.md              # Day 2 health check, schemas & LLM setup
 │   ├── day-3.md              # Day 3 POST /chat endpoint & Groq integration
-│   └── day-4.md              # Day 4 tool calling & calculator tool
+│   ├── day-4.md              # Day 4 tool calling & calculator tool
+│   └── day-5.md              # Day 5 Tavily web search & multi-step tool loop
 ├── reports/                  # Generated output reports (ignored in git)
 ├── .env                      # Local environment variables (ignored in git)
 ├── .gitignore                # Git ignore rules
@@ -76,6 +79,7 @@ AI-Business-Operations-Agent/
    APP_ENV=development
    GROQ_API_KEY=your_groq_api_key_here
    GROQ_MODEL=openai/gpt-oss-20b
+   TAVILY_API_KEY=your_tavily_api_key_here
    ```
 
 5. **Run the FastAPI server**

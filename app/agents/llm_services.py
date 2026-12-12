@@ -1,10 +1,15 @@
-import os 
+import asyncio
+import os
 from groq import AsyncGroq
 from dotenv import load_dotenv
 import json
 from app.tools.calculator  import calculator
+import logging
+from app.tools.web_search import web_search
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 api_key = os.getenv("GROQ_API_KEY")
 MODEL = os.getenv("GROQ_MODEL")
@@ -50,18 +55,53 @@ tools =[
                 "additionalProperties": False
             }
         }
+    },
+
+    {
+        "type":"function",
+        "function":{
+            "name":"web_search",
+            "description":(
+                "search the web for current information,"
+                "business resarch,companies,compititors and products"
+            ),
+            "parameters": {
+                "type":"object",
+                "properties":{
+                    "query":{
+                        "type":"string",
+                        "description":"Search query"
+                    }
+                },
+                "required": ["query"],
+                "additionalProperties": False,
+            }
+        }
     }
+
+
 ]
 
-async def generate_response(message:str):
+async def generate_response(message:str) -> str:
 
     messages=[
             {
                 "role": "system",
-                "content": (
-                    "You are a helpful AI business assistant. "
-                    "Give clear, accurate, and professional answers."
-                ),
+                "content": """
+                    You are a helpful AI business assistant. 
+                    Give clear, accurate, and professional answers.
+                    you have access to two tools:
+                    1. calculator:
+                    use for mathematical calculations,
+                    2. web_search:
+                    use for current information,companiews,competitors,products and research,
+
+                    use web_search when the user asks for current or external information.
+                    
+                    do not invent search results or source URL.
+
+                    when search results are avilable, summarize them clearly and include their source URLs
+                ,"""
             },
             {
                 "role": "user",
@@ -69,16 +109,19 @@ async def generate_response(message:str):
             }
         ]
         
-    response = await client.chat.completions.create(
-        model=MODEL,
-        messages=messages,
-        tools=tools,
-        tool_choice="auto",
-    )
+    for _ in range(5):
+        response = await client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+            tools=tools,
+            tool_choice="auto",
+        )
 
-    assistant_message = response.choices[0].message
+        assistant_message = response.choices[0].message
 
-    if assistant_message.tool_calls:
+        if not assistant_message.tool_calls:
+            return assistant_message.content or ""
+
         messages.append(
             assistant_message.model_dump(exclude_none=True)
         )
@@ -89,22 +132,22 @@ async def generate_response(message:str):
 
             if function_name == "calculator":
                 result = calculator(**arguments)
+            elif function_name == "web_search":
+                result = await asyncio.to_thread(web_search, **arguments)
             else:
-                raise ValueError("unknown tool")
+                raise ValueError(f"unknown tool: {function_name}")
 
             messages.append(
                 {
                     "role": "tool",
                     "tool_call_id": tool_call.id,
-                    "content": str(result),
+                    "content": json.dumps(result),
                 }
             )
 
-        final_response = await client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
-        )
+    final_response = await client.chat.completions.create(
+        model=MODEL,
+        messages=messages,
+    )
 
-        return final_response.choices[0].message.content or ""
-
-    return assistant_message.content or ""
+    return final_response.choices[0].message.content or ""

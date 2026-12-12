@@ -1,8 +1,10 @@
+import logging
 from fastapi import FastAPI, HTTPException
 
-from app.schemas.chat import ChatRequest,ChatResponse
+from app.schemas.chat import ChatRequest, ChatResponse
+from app.agents.llm_services import generate_response, MODEL
 
-from app.agents.llm_services import generate_response,MODEL
+logger = logging.getLogger(__name__)
 
 
 app = FastAPI(title="AI Business Operations Agent")
@@ -32,10 +34,10 @@ async def chat(request:ChatRequest):
         )
 
     except Exception as e:
+        logger.exception("Chat endpoint failed: %s", e)
         raise HTTPException(
-            status_code=502, 
-            detail="AI processing failed"
-
+            status_code=502,
+            detail="AI processing failed",
         )
     
         
