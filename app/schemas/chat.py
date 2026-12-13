@@ -4,7 +4,7 @@ class ChatRequest(BaseModel):
     message: str = Field (
         ...,
         min_length=1,
-        max_lenght=5000,
+        max_length=5000,
         description = "user's message"
     )
 

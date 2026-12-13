@@ -56,7 +56,7 @@ tools =[
             }
         }
     },
-
+#web search tool
     {
         "type":"function",
         "function":{
@@ -94,13 +94,13 @@ async def generate_response(message:str) -> str:
                     1. calculator:
                     use for mathematical calculations,
                     2. web_search:
-                    use for current information,companiews,competitors,products and research,
+                    use for current information and research.
 
-                    use web_search when the user asks for current or external information.
-                    
-                    do not invent search results or source URL.
+                    use tols whenever required.
 
-                    when search results are avilable, summarize them clearly and include their source URLs
+                    Summarize search results clearly.
+                    Include source URLs when avilable.
+                    Do not invent facts or URLs.
                 ,"""
             },
             {
@@ -151,3 +151,50 @@ async def generate_response(message:str) -> str:
     )
 
     return final_response.choices[0].message.content or ""
+
+async def generate_answer_from_context(
+    topic: str,
+    search_results: list[dict],
+) -> str:
+    # Convert search results into JSON context
+    context = json.dumps(
+        search_results,
+        ensure_ascii=False,
+        indent=2,
+    )
+
+    # Ask LLM to analyze collected information
+    response = await client.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a professional business research analyst. "
+                    "Analyze only the supplied search results.\n\n"
+                    "Rules:\n"
+                    "1. Do not invent facts or statistics.\n"
+                    "2. Mention when information is insufficient.\n"
+                    "3. Identify important findings."
+                ),
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Research Topic: {topic}\n"
+                    f"Search Results:\n{context}\n\n"
+                    "Prepare a structured research report containing:\n"
+                    "1. Executive Summary\n"
+                    "2. Key Findings\n"
+                    "3. Important Insights\n"
+                    "4. Opportunities\n"
+                    "5. Limitations of Available Information\n\n"
+                    "Use only the supplied search results."
+                ),
+            },
+        ],
+        temperature=0.2,
+        max_completion_tokens=2000,
+    )
+
+    return response.choices[0].message.content or ""
