@@ -3,8 +3,10 @@ from fastapi import FastAPI, HTTPException
 
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.research import ResearchRequest, ResearchResponse
+from app.schemas.analysis import AnalysisRequest, AnalysisResponse
 from app.agents.llm_services import generate_response, MODEL
 from app.agents.research_agent import run_research
+from app.agents.analysis_agent import run_analysis
 
 logger = logging.getLogger(__name__)
 
@@ -58,4 +60,20 @@ async def research(request: ResearchRequest):
             detail="Research service failed",
         )
     
+@app.post("/analyze",response_model=AnalysisResponse)
+async def analyze(request:AnalysisRequest):
+    try:
+        result= await run_analysis(
+            topic=request.topic,
+            max_sources=request.max_sources,
+        )
+
+        return AnalysisResponse(**result)
+
+    except Exception as e:
+        logger.exception("Analysis endpoint failed: %s", e)
+        raise HTTPException(
+            status_code=502,
+            detail="Analysis service failed. please try again",
+        )
         

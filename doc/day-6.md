@@ -99,3 +99,4 @@ Connected `ResearchRequest`, `ResearchResponse`, and `run_research` in `app/main
 }
 ```
 Returns `422` automatically because `topic` must be at least 3 characters and `max_sources` must be between `1` and `10`.
+

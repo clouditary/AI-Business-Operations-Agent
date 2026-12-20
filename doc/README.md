@@ -16,6 +16,7 @@ This folder contains **day-wise progress documentation** written in plain Englis
 | **Day 4** | 2026-12-07 | Added `calculator` tool (`app/tools/calculator.py`), implemented Groq tool-calling loop in `llm_services.py`, and updated `/chat` error message. | [day-4.md](./day-4.md) |
 | **Day 5** | 2026-12-12 | Added Tavily `web_search` tool (`app/tools/web_search.py`), multi-step non-blocking tool loop, and `/chat` error logging. | [day-5.md](./day-5.md) |
 | **Day 6** | 2026-12-13 | Built dedicated Research Agent (`app/agents/research_agent.py`), Pydantic research schemas, `generate_answer_from_context()`, and `POST /research` endpoint. | [day-6.md](./day-6.md) |
+| **Day 7** | 2026-12-20 | Built Business Analysis Agent (`app/agents/analysis_agent.py`), analysis schemas, `generate_business_analysis()`, and `POST /analyze` endpoint. | [day-7.md](./day-7.md) |
 
 ---
 
@@ -25,11 +26,13 @@ This folder contains **day-wise progress documentation** written in plain Englis
 AI-Business-Operations-Agent/
 ├── app/
 │   ├── agents/
-│   │   ├── llm_services.py   # Groq AsyncGroq client, tool-calling & context analysis
+│   │   ├── analysis_agent.py # Business Analysis Agent (builds on Research Agent)
+│   │   ├── llm_services.py   # Groq AsyncGroq client, tool-calling & analysis
 │   │   └── research_agent.py # Dedicated Research Agent workflow
 │   ├── database/             # Planned: database models & connections
 │   ├── schemas/
 │   │   ├── __init__.py
+│   │   ├── analysis.py       # Pydantic AnalysisRequest & AnalysisResponse models
 │   │   ├── chat.py           # Pydantic ChatRequest & ChatResponse models
 │   │   └── research.py       # Pydantic ResearchRequest, ResearchSource & ResearchResponse
 │   ├── tools/
@@ -44,7 +47,8 @@ AI-Business-Operations-Agent/
 │   ├── day-3.md              # Day 3 POST /chat endpoint & Groq integration
 │   ├── day-4.md              # Day 4 tool calling & calculator tool
 │   ├── day-5.md              # Day 5 Tavily web search & multi-step tool loop
-│   └── day-6.md              # Day 6 Research Agent & POST /research endpoint
+│   ├── day-6.md              # Day 6 Research Agent & POST /research endpoint
+│   └── day-7.md              # Day 7 Business Analysis Agent & POST /analyze endpoint
 ├── reports/                  # Generated output reports (ignored in git)
 ├── .env                      # Local environment variables (ignored in git)
 ├── .gitignore                # Git ignore rules
