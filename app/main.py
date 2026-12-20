@@ -4,9 +4,11 @@ from fastapi import FastAPI, HTTPException
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.research import ResearchRequest, ResearchResponse
 from app.schemas.analysis import AnalysisRequest, AnalysisResponse
+from app.schemas.writing import WritingRequest, WritingResponse
 from app.agents.llm_services import generate_response, MODEL
 from app.agents.research_agent import run_research
 from app.agents.analysis_agent import run_analysis
+from app.agents.writing_agent import run_writing
 
 logger = logging.getLogger(__name__)
 
@@ -77,3 +79,21 @@ async def analyze(request:AnalysisRequest):
             detail="Analysis service failed. please try again",
         )
         
+
+@app.post("/write", response_model=WritingResponse)
+async def write_content(request: WritingRequest):
+    try:
+        result = await run_writing(
+            topic=request.topic,
+            max_sources=request.max_sources,
+            output_type=request.output_type,
+        )
+
+        return WritingResponse(**result)
+
+    except Exception as e:
+        logger.exception("Writing endpoint failed: %s", e)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Content generation failed: {str(e)}",
+        )
