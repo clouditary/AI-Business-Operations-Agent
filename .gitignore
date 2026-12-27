@@ -11,3 +11,7 @@ __pycache__/
 
 # Reports output
 reports/
+
+# SQLite database files
+*.db
+*.sqlite3

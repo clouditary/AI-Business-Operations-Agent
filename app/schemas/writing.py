@@ -25,6 +25,8 @@ class WritingRequest(BaseModel):
         description="Type of business content to generate",
     )
 
+    save_to_database: bool = True
+
 
 class WritingResponse(BaseModel):
     topic: str
@@ -33,3 +35,4 @@ class WritingResponse(BaseModel):
     analysis: str
     generated_content: str
     sources: list[dict]
+    report_id: int | None = None

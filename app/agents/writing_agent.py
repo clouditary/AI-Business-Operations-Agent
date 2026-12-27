@@ -1,6 +1,7 @@
 import logging
 
 from app.agents.analysis_agent import run_analysis
+from app.agents.database_agent import save_report
 from app.agents.llm_services import generate_business_writing
 
 logger = logging.getLogger(__name__)
@@ -10,6 +11,7 @@ async def run_writing(
     topic: str,
     max_sources: int = 5,
     output_type: str = "report",
+    save_to_database: bool = True,
 ) -> dict:
     logger.info("Writing agent started for topic: %s", topic)
 
@@ -37,14 +39,24 @@ async def run_writing(
             output_type=output_type,
         )
 
-    logger.info("Writing agent completed for topic: %s", topic)
-
-    # Step 3: Return complete result
-    return {
+    # Step 3: Prepare report payload
+    report_data = {
         "topic": topic,
         "output_type": output_type,
         "research_summary": research_summary,
         "analysis": analysis,
         "generated_content": generated_content,
         "sources": sources,
+    }
+
+    # Step 4: Save generated content to database when requested and sources exist
+    saved_report = None
+    if save_to_database and sources:
+        saved_report = save_report(report_data)
+
+    logger.info("Writing agent completed for topic: %s", topic)
+
+    return {
+        **report_data,
+        "report_id": saved_report["id"] if saved_report else None,
     }

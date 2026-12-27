@@ -18,6 +18,8 @@ This folder contains **day-wise progress documentation** written in plain Englis
 | **Day 6** | 2026-12-13 | Built dedicated Research Agent (`app/agents/research_agent.py`), Pydantic research schemas, `generate_answer_from_context()`, and `POST /research` endpoint. | [day-6.md](./day-6.md) |
 | **Day 7** | 2026-12-20 | Built Business Analysis Agent (`app/agents/analysis_agent.py`), analysis schemas, `generate_business_analysis()`, and `POST /analyze` endpoint. | [day-7.md](./day-7.md) |
 | **Day 8** | 2026-12-20 | Built Business Writing Agent (`app/agents/writing_agent.py`), writing schemas, `generate_business_writing()`, `POST /write` endpoint, and 5 test cases. | [day-8.md](./day-8.md) |
+| **Day 9** | 2026-12-26 | Integrated SQLite with SQLAlchemy, built Database Agent (`app/agents/database_agent.py`), ORM models, database schemas, `GET /reports`, `GET /reports/search`, `GET /reports/{id}`, and auto-save in `POST /write`. | [day-9.md](./day-9.md) |
+| **Day 10** | 2026-12-27 | Built Supervisor Agent (`app/agents/supervisor_agent.py`), LangGraph workflow (`app/workflows/multi_agent_graph.py`), shared `AgentState`, and `POST /supervisor` endpoint. | [day-10.md](./day-10.md) |
 
 ---
 
@@ -28,20 +30,30 @@ AI-Business-Operations-Agent/
 ├── app/
 │   ├── agents/
 │   │   ├── analysis_agent.py # Business Analysis Agent (builds on Research Agent)
+│   │   ├── database_agent.py # Database Agent (save, fetch, search, list SQLite reports)
 │   │   ├── llm_services.py   # Groq AsyncGroq client, tool-calling, analysis & writing
 │   │   ├── research_agent.py # Dedicated Research Agent workflow
+│   │   ├── supervisor_agent.py # Supervisor Agent (intent classification & LangGraph runner)
 │   │   └── writing_agent.py  # Business Writing Agent (report, email, executive_summary)
-│   ├── database/             # Planned: database models & connections
+│   ├── database/
+│   │   ├── __init__.py
+│   │   ├── connection.py     # SQLAlchemy SQLite engine, SessionLocal, Base & get_db
+│   │   └── models.py         # BusinessReport ORM model
 │   ├── schemas/
 │   │   ├── __init__.py
 │   │   ├── analysis.py       # Pydantic AnalysisRequest & AnalysisResponse models
 │   │   ├── chat.py           # Pydantic ChatRequest & ChatResponse models
+│   │   ├── database.py       # Pydantic ReportResponse & ReportSearchResponse models
 │   │   ├── research.py       # Pydantic ResearchRequest, ResearchSource & ResearchResponse
+│   │   ├── supervisor.py     # Pydantic SupervisorRequest, SupervisorPlan & SupervisorResponse
 │   │   └── writing.py        # Pydantic WritingRequest & WritingResponse models
 │   ├── tools/
 │   │   ├── calculator.py     # Basic math tool (add, subtract, multiply, divide)
 │   │   └── web_search.py     # Live web search tool powered by Tavily
-│   ├── workflows/            # Planned: business operation workflows
+│   ├── workflows/
+│   │   ├── __init__.py
+│   │   ├── agent_state.py    # Shared AgentState TypedDict for LangGraph
+│   │   └── multi_agent_graph.py # Compiled LangGraph StateGraph routing all agents
 │   └── main.py               # FastAPI application entry point
 ├── doc/
 │   ├── README.md             # Documentation index (this file)
@@ -52,7 +64,9 @@ AI-Business-Operations-Agent/
 │   ├── day-5.md              # Day 5 Tavily web search & multi-step tool loop
 │   ├── day-6.md              # Day 6 Research Agent & POST /research endpoint
 │   ├── day-7.md              # Day 7 Business Analysis Agent & POST /analyze endpoint
-│   └── day-8.md              # Day 8 Business Writing Agent & POST /write endpoint
+│   ├── day-8.md              # Day 8 Business Writing Agent & POST /write endpoint
+│   ├── day-9.md              # Day 9 Database Agent & SQLite persistence
+│   └── day-10.md             # Day 10 Supervisor Agent & LangGraph workflow
 ├── reports/                  # Generated output reports (ignored in git)
 ├── .env                      # Local environment variables (ignored in git)
 ├── .gitignore                # Git ignore rules
